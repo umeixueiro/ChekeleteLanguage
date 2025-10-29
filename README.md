@@ -25,10 +25,6 @@ Enlace
 Chekelete es una librería PHP que transforma cualquier cadena de texto en español al “lenguaje inclusivo” de la Doctora Chekelete.
 El algoritmo sustituye patrones de pronunciación y vocales por sus equivalentes “chekeletizados” (ej. ca → ke, é → é, a → e, …).
 
-⚠️ Nota de mantenimiento
-El código original contiene varios fallos de sintaxis (switch con case in_array(...)).
-Si lo quieres usar tal cual, corrige esos errores o usa la versión de la librería que ya los haya arreglado. 
-
 2. Requisitos
 Requisito
 Versión mínima
