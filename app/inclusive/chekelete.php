@@ -1,122 +1,69 @@
 <?php
-namespace app\inclusive;
+declare(strict_types=1);
 
+namespace App\Inclusive;
 
-class chekelete
+/**
+ * Convierte texto en “chekeletico”:
+ *   * Reemplaza combinaciones “c‑” (con y sin acento) por “k‑” o “s‑”.
+ *   * Sustituye todas las vocales por su equivalente “e” (con o sin acento).
+ *
+ * La clase es **estática** y no mantiene estado, por lo que se puede usar
+ * directamente sin crear una instancia.
+ */
+final class Chekelete
 {
-    private const COMB_LOWER = ['ca', 'que', 'qui', 'co', 'cu'];
-    private const COMB_LOWER_SOFT = ['ci'];
-    private const COMB_LOWER_ACCENT = ['cá', 'qué', 'quí', 'có', 'cú'];
-    private const COMB_LOWER_ACCENT_SOFT = ['cí'];
-    private const COMB_UPPER = ['Ca', 'Que', 'Qui', 'Co', 'Cu'];
-    private const COMB_UPPER_SOFT = ['Ci'];
-    private const COMB_UPPER_ACCENT = ['Cá', 'Qué', 'Quí', 'Có', 'Cú'];
-    private const COMB_UPPER_ACCENT_SOFT = ['Cí'];
-    private const VOCAL_LOWER = ['a', 'e', 'i', 'o', 'u'];
-    private const VOCAL_LOWER_ACCENT = ['á', 'é', 'í', 'ó', 'ú'];
-    private const VOCAL_UPPER = ['A', 'E', 'I', 'O', 'U'];
-    private const VOCAL_UPPER_ACCENT = ['Á', 'É', 'Í', 'Ó', 'Ú'];
-    private array $combinations;
-    private array $vocals;
+    /**
+     * Reemplazos de combinaciones “c‑”.
+     * La clave es la cadena de origen y el valor la cadena de sustitución.
+     */
+    private const COMB_REPLACEMENTS = [
+        // sin acento
+        'ca'  => 'ke', 'que' => 'ke', 'qui' => 'ke', 'co' => 'ke', 'cu' => 'ke',
+        'ci'  => 'se',
+        // con acento
+        'cá'  => 'ké', 'qué' => 'ké', 'quí' => 'ké', 'có' => 'ké', 'cú' => 'ké',
+        'cí'  => 'sé',
+        // con primera mayúscula
+        'Ca'  => 'Ke', 'Que' => 'Ke', 'Qui' => 'Ke', 'Co' => 'Ke', 'Cu' => 'Ke',
+        'Ci'  => 'Se',
+        // con acento y primera mayúscula
+        'Cá'  => 'Ké', 'Qué' => 'Ké', 'Quí' => 'Ké', 'Có' => 'Ké', 'Cú' => 'Ké',
+        'Cí'  => 'Sé',
+    ];
 
-    function __construct()
-    {
-        $this->combinations = array_merge(
-            self::COMB_LOWER,
-            self::COMB_LOWER_SOFT,
-            self::COMB_LOWER_ACCENT,
-            self::COMB_LOWER_ACCENT_SOFT,
-            self::COMB_UPPER,
-            self::COMB_UPPER_SOFT,
-            self::COMB_UPPER_ACCENT,
-            self::COMB_UPPER_ACCENT_SOFT
-        );
-        $this->vocals = array_diff(
-            array_merge(
-                self::VOCAL_LOWER,
-                self::VOCAL_UPPER,
-                self::VOCAL_LOWER_ACCENT,
-                self::VOCAL_UPPER_ACCENT,
-                array('e', 'E', 'é', 'É')
-            )
-        );
-    }
+    /**
+     * Reemplazos de vocales (con o sin acento).
+     * Se usan “e” y “é” según el caso.
+     */
+    private const VOWEL_REPLACEMENTS = [
+        // minúsculas sin acento
+        'a' => 'e',  'e' => 'e',  'i' => 'e',  'o' => 'e',  'u' => 'e',
+        // minúsculas con acento
+        'á' => 'é',  'é' => 'é',  'í' => 'é',  'ó' => 'é',  'ú' => 'é',
+        // mayúsculas sin acento
+        'A' => 'E',  'E' => 'E',  'I' => 'E',  'O' => 'E',  'U' => 'E',
+        // mayúsculas con acento
+        'Á' => 'É',  'É' => 'É',  'Í' => 'É',  'Ó' => 'É',  'Ú' => 'É',
+    ];
 
-    function translate($text): string
+    /**
+     * Traduce el texto al “chekeletico”.
+     *
+     * @param string $text Texto original
+     * @return string Texto transformado
+     */
+    public static function translate(string $text): string
     {
-        foreach ($this->combinations as $combination) {
-            switch ($combination) {
-                case in_array($combination, self::COMB_LOWER);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'ke', $text);
-                    }
-                    break;
-                case in_array($combination, self::COMB_LOWER_SOFT);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'se', $text);
-                    }
-                    break;
-                case in_array($combination, self::COMB_LOWER_ACCENT);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'ké', $text);
-                    }
-                    break;
-                case in_array($combination, self::COMB_LOWER_ACCENT_SOFT);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'sé', $text);
-                    }
-                    break;
-                case in_array($combination, self::COMB_UPPER);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'Ke', $text);
-                    }
-                    break;
-                case in_array($combination, self::COMB_UPPER_SOFT);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'Se', $text);
-                    }
-                    break;
-                case in_array($combination, self::COMB_UPPER_ACCENT);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'Ké', $text);
-                    }
-                    break;
-                case in_array($combination, self::COMB_UPPER_ACCENT_SOFT);
-                    if (!empty($text)) {
-                        $text = str_replace($combination, 'Sé', $text);
-                    }
-                    break;
-                default;
-                    break;
-            }
+        if ($text === '') {
+        return $text;
         }
 
-        foreach ($this->vocals as $vocal) {
-            switch ($vocal) {
-                case in_array($vocal, self::VOCAL_LOWER):
-                    if (!empty($text)) {
-                        $text = str_replace($vocal, 'e', $text);
-                    }
-                    break;
-                case in_array($vocal, self::VOCAL_LOWER_ACCENT):
-                    if (!empty($text)) {
-                        $text = str_replace($vocal, 'é', $text);
-                    }
-                    break;
-                case in_array($vocal, self::VOCAL_UPPER):
-                    if (!empty($text)) {
-                        $text = str_replace($vocal, 'E', $text);
-                    }
-                    break;
-                case in_array($vocal, self::VOCAL_UPPER_ACCENT):
-                    if (!empty($text)) {
-                        $text = str_replace($vocal, 'É', $text);
-                    }
-                    break;
-                default:
-                    break;
-            }
-        }
+        // 1. Reemplazar combinaciones “c‑”
+        $text = strtr($text, self::COMB_REPLACEMENTS);
+
+        // 2. Reemplazar vocales
+        $text = strtr($text, self::VOWEL_REPLACEMENTS);
 
         return $text;
     }
